@@ -193,11 +193,14 @@
   .materials .split { grid-template-columns: 1fr 1fr; }
   .mat-stack { display: grid; gap: 12px; }
   .r-mat { aspect-ratio: 3850 / 2975; }
-  .tooling { padding-top: 0; }
   .tooling .split { grid-template-columns: 1fr 1fr; }
+  /* Failures: full content width; once a photo is in, the box takes the photo's shape */
+  .failures { padding-bottom: 0; }
+  .full-img:has(> img) { aspect-ratio: auto; }
+  .full-img > img { height: auto; }
   /* Molding video reaches up into Materials; the powder-coat photo just overlaps its lower corner.
      Each frame matches its media's shape so nothing gets cropped. */
-  .stack { position: relative; padding-bottom: 17%; margin-top: -14%; }
+  .stack { position: relative; padding-bottom: 17%; }
   .stack .a { width: 68%; aspect-ratio: 924 / 1080; }
   .stack .b { width: 52%; aspect-ratio: 3280 / 1980; position: absolute; left: 42%; bottom: 0; z-index: 2; box-shadow: 0 0 0 10px #fff; }
 
@@ -257,6 +260,19 @@
   .lightbox .next { right: 12px; top: 50%; transform: translateY(-50%); }
   .lightbox .count { position: absolute; top: 24px; left: 24px; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
 
+  /* ---------- Credits ---------- */
+  .credit {               /* small tag in the corner of a credited image */
+    position: absolute; right: 8px; bottom: 8px; z-index: 3; pointer-events: none;
+    font-size: 10px; letter-spacing: .04em; color: var(--ink);
+    background: rgba(255,255,255,.85); padding: 3px 7px;
+  }
+  .credit.top-left, .credit.top-right { top: 8px; bottom: auto; }
+  .credit.top-left, .credit.bottom-left { left: 8px; right: auto; }
+  .credits { padding: 48px 0; border-top: 1px solid var(--blue); }
+  .credits ul { list-style: none; columns: 2 260px; column-gap: var(--gutter); }
+  .credits li { font-size: 13px; color: var(--muted); padding: 3px 0; break-inside: avoid; }
+  .credits li strong { color: var(--ink); font-weight: 500; }
+
   footer {
     padding: 40px var(--gutter); font-size: 13px; color: var(--muted);
     display: flex; justify-content: space-between; border-top: 1px solid var(--blue);
@@ -272,14 +288,12 @@
     .epop .trio > p { grid-column: 1 / -1; padding: 16px 0 0; }
     .steps { grid-template-columns: 1fr 1fr; }
     .split .media, .split .mat-stack { order: -1; }
-    .stack { margin-top: 0; }
     .explore-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
     .explore-head p { justify-self: start; }
     .form-grid { grid-template-columns: 1fr; }
     .viewer { order: -1; min-height: 380px; }
     .hotspot span { white-space: normal; width: max-content; max-width: 110px; font-size: 11px; }
     .explore-imgs { gap: 10px; }
-    .tooling { padding-top: 64px; }
     .gallery-row { gap: 8px; }
     .gallery-row + .gallery-row { margin-top: 8px; }
     .lightbox { padding: 56px 16px 24px; }
@@ -311,7 +325,7 @@
 <section class="epop" id="epop">
   <div class="wrap">
     <div class="grid">
-      <div class="media main"><img src="images/EpopShop.jpg" alt="Epop Shop image"></div>
+      <div class="media main"><img src="images/EpopShop.jpg" alt="Epop Shop image" data-credit="Hannah Howell" data-credit-pos="top-left"></div>
       <div class="intro">
         <h2 class="logos">
           <img src="images/logo-epop.png" alt="Epop Shop">
@@ -345,7 +359,7 @@
     <span class="label">Explanation</span>
     <div class="steps">
       <div class="step">
-        <div class="media r-sq"><img src="images/EpopSign.jpg" alt="Epop Sign"></div>
+        <div class="media r-sq"><img src="images/EpopSign.jpg" alt="Epop Sign" data-credit="Hannah Howell"></div>
         <span class="num">01</span><h3>Brief</h3>
         <p>Make a jewelry holder.</p>
       </div>
@@ -419,7 +433,7 @@
                       interaction-prompt="auto" shadow-intensity="0.6" exposure="1"
                       camera-orbit="-40deg 60deg 105%">
           <button class="hotspot left" slot="hotspot-spout" data-surface="0 0 9 5 8 0.487 0.115 0.398">
-            <span>Aluminum pour spout</span>
+            <span>Sprue (aluminum pour spout)</span>
           </button>
           <button class="hotspot left" slot="hotspot-vent" data-surface="0 170 24 7 4 0.615 0.096 0.288">
             <span>Air vent</span>
@@ -439,13 +453,24 @@
   <div class="wrap split">
     <div>
       <h2>Materials</h2>
-      <p>We explored thermal plastics, concrete, and aluminum for our material. Initial tests with aluminum cans and scrap in sandcasting failed due to slag and poor flow. We also attempted to create aluminum slabs to then use in a hydraulic press, which also yielded inconsistent results. After researching, we sourced cast aluminum scrap from a local junkyard. This automotive-grade aluminum worked as it flowed nicely and captured intricate details in the sandcasting process.</p>
+      <p>We explored thermal plastics, concrete, and aluminum for our material. We began with using scrap aluminum and aluminum cans. Later in the process, we moved into using automotive scrap. </p>
     </div>
     <div class="mat-stack">
       <div class="media r-mat"><img src="images/MaterialTest1.jpg" alt="Material Testing - thermal plastics, concrete, aluminum cans, sandcasting, results"></div>
-      <div class="media r-mat"><img src="images/MaterialTest2.2.jpg" alt="failed sandcasting results, exploring automotive scrap aluminum, success!"></div>
     </div>
   </div>
+</section>
+
+<!-- 6b. FAILURES -->
+<section class="failures">
+  <div class="wrap">
+    <div class="explore-head">
+      <h2>So Many Failures</h2>
+      <p>Initial tests with aluminum cans and scrap in sandcasting failed due to slag and poor flow. We also attempted to create aluminum slabs to then use in a hydraulic press, which also yielded inconsistent results. After researching, we sourced cast aluminum scrap from a local junkyard. This automotive-grade aluminum worked as it flowed nicely and captured intricate details in the sandcasting process.</p>
+    </div>
+    <!-- Full-width image. To swap: replace the <div class="ph">…</div> with
+         <img src="images/YourFailures.jpg" alt="…">  — the box then takes the photo's own shape. -->
+    <div class="media full-img r-land"><img src="images/Failures2.jpg" alt="A bunch of failures and solutions"></div>
 </section>
 
 <!-- 7. TOOLING -->
@@ -497,12 +522,12 @@
     <div class="gallery">
       <div class="gallery-row">
         <div class="media" style="--ar: 0.642"><img src="images/Colors.jpg" alt="Different colors that we produced"></div>
-        <div class="media" style="--ar: 1.497"><img src="images/Chancellor.jpg" alt="Giving an Epop gift to the chancellor"></div>
+        <div class="media" style="--ar: 1.497"><img src="images/Chancellor.jpg" alt="Giving an Epop gift to the chancellor" data-credit="Hannah Howell"></div>
       </div>
       <div class="gallery-row">
-        <div class="media" style="--ar: 0.728"><img src="images/InContext.jpg" alt="Tidepool in context with cat"></div>
+        <div class="media" style="--ar: 0.728"><img src="images/InContext.jpg" alt="Tidepool in context with cat" data-credit="Dylan Bole"></div>
         <div class="media" style="--ar: 0.785"><img src="images/TutuandModels.jpg" alt="Me wearing a tutu and a bunch of finished models of Tidepool"></div>
-        <div class="media" style="--ar: 1.497"><img src="images/YayEpopShop.jpg" alt="Friends at EPOP shop celebrating"></div>
+        <div class="media" style="--ar: 1.497"><img src="images/YayEpopShop.jpg" alt="Friends at EPOP shop celebrating" data-credit="Hannah Howell"></div>
       </div>
     </div>
   </div>
@@ -513,6 +538,18 @@
     <img alt="">
     <p class="cap"></p>
     <button class="next" aria-label="Next photo">→</button>
+  </div>
+</section>
+
+<!-- PHOTO CREDITS
+     To credit a photo or video, add data-credit="Name" to its <img> or <video> tag, e.g.
+       <img src="images/Chancellor.jpg" alt="…" data-credit="Jane Doe">
+     The page then shows the credit on the image and/or lists it here automatically
+     (choose which with CREDIT_STYLE in the script at the bottom of this file). -->
+<section class="credits" hidden>
+  <div class="wrap">
+    <span class="label">Photo credits</span>
+    <ul></ul>
   </div>
 </section>
 
@@ -529,6 +566,38 @@
   }, { threshold: 0.35 });
   vids.forEach(v => io.observe(v));
 
+  // Photo credits — 'both', 'image' (tag on each photo only) or 'list' (footer list only)
+  // Tag position defaults to bottom-right; add data-credit-pos="top-left", "top-right"
+  // or "bottom-left" to an image to move its tag (e.g. off someone's face).
+  const CREDIT_STYLE = 'image';
+  const credited = [...document.querySelectorAll('[data-credit]')];
+  if (credited.length) {
+    const byName = new Map();
+    credited.forEach(el => {
+      const name = el.dataset.credit.trim();
+      if (CREDIT_STYLE !== 'list') {
+        const box = el.closest('.media') || el.parentElement;
+        if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+        const tag = document.createElement('span');
+        tag.className = 'credit ' + (el.dataset.creditPos || ''); tag.textContent = '© ' + name;
+        box.appendChild(tag);
+      }
+      const what = el.getAttribute('alt') || el.getAttribute('aria-label') || 'Video';
+      if (!byName.has(name)) byName.set(name, []);
+      byName.get(name).push(what);
+    });
+    if (CREDIT_STYLE !== 'image') {
+      const sec = document.querySelector('.credits'), ul = sec.querySelector('ul');
+      byName.forEach((items, name) => {
+        const li = document.createElement('li');
+        const s = document.createElement('strong'); s.textContent = name;
+        li.append(s, ' — ' + items.join('; '));
+        ul.appendChild(li);
+      });
+      sec.hidden = false;
+    }
+  }
+
   // Lightbox for the More photos
   const shots = [...document.querySelectorAll('.gallery img')];
   const lb = document.querySelector('.lightbox');
@@ -537,7 +606,7 @@
   const show = i => {
     cur = (i + shots.length) % shots.length;
     lbImg.src = shots[cur].src; lbImg.alt = shots[cur].alt;
-    lbCap.textContent = shots[cur].alt;
+    lbCap.textContent = shots[cur].alt + (shots[cur].dataset.credit ? '  ·  © ' + shots[cur].dataset.credit : '');
     lbCount.textContent = (cur + 1) + ' / ' + shots.length;
   };
   const openLb = i => { show(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; };
