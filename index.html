@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepool</title>
+<style>
+  /* ---------- Base ---------- */
+  :root {
+    --ink: #111;
+    --muted: #6b6b6b;
+    --line: #e4e4e4;
+    --blue: #B7E2F5;   /* the highlighter blue from the sketch page */
+    --ph-bg: #f3f3f3;
+    --ph-line: #d2d2d2;
+    --gutter: clamp(16px, 4vw, 56px);
+    --max: 1280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+  section { padding: clamp(64px, 10vw, 140px) 0; }
+
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  h2 { font-size: clamp(28px, 3.6vw, 44px); text-transform: uppercase; margin-bottom: 24px; }
+  /* Small labels (01, 02 …) get a highlighter stroke in the sketch blue */
+  .label, .step .num {
+    background: linear-gradient(transparent 52%, var(--blue) 52%, var(--blue) 92%, transparent 92%);
+    padding: 0 3px;
+  }
+  .label {
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px; display: table;
+  }
+  .process .label { margin: 0 auto 16px; }
+  ::selection { background: var(--blue); color: var(--ink); }
+  p { max-width: 46ch; color: #333; }
+  p + p { margin-top: 1em; }
+
+  /* ---------- Image slots ----------
+     Each .media box sets the size/shape.
+     To swap in a real image, replace the <div class="ph">…</div>
+     inside it with:  <img src="images/your-file.jpg" alt="…">      */
+  .media { position: relative; overflow: hidden; background: var(--ph-bg); }
+  .ph {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      linear-gradient(to top right, transparent calc(50% - .5px), var(--ph-line) 50%, transparent calc(50% + .5px)),
+      linear-gradient(to bottom right, transparent calc(50% - .5px), var(--ph-line) 50%, transparent calc(50% + .5px)),
+      var(--ph-bg);
+    border: 1px solid var(--ph-line);
+  }
+  .ph span {
+    background: #fff; padding: 4px 10px; font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+  .r-land  { aspect-ratio: 16 / 9; }
+  .r-wide  { aspect-ratio: 21 / 9; }
+  .r-port  { aspect-ratio: 3 / 4; }
+  .r-tall  { aspect-ratio: 2 / 3; }
+  .r-sq    { aspect-ratio: 1 / 1; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px var(--gutter);
+    font-size: 13px; letter-spacing: 0.04em;
+    mix-blend-mode: difference; color: #fff;
+  }
+  nav a { color: inherit; text-decoration: none; }
+  nav ul { list-style: none; display: flex; gap: 22px; }
+  @media (max-width: 720px) { nav ul { display: none; } }
+
+  /* ---------- 1. Hero ---------- */
+  .hero { position: relative; height: 100vh; min-height: 560px; padding: 0; }
+  .hero .media { position: absolute; inset: 0; }
+  .hero-text {
+    position: absolute; top: 0; left: 0; right: 0;
+    padding: clamp(96px, 14vh, 160px) var(--gutter) 0;
+    max-width: var(--max); margin: 0 auto;
+  }
+  /* Dark gradients (from the top and from the left, where the text sits) keep the white text readable.
+     Make the .65 / .45 numbers bigger for a darker overlay, smaller for lighter. */
+  .hero .media::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.2) 45%, rgba(0,0,0,0) 70%),
+      linear-gradient(180deg, rgba(0,0,0,.65) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,0) 70%);
+  }
+  .hero-text { color: #fff; z-index: 1; }
+  .hero h1 { font-size: clamp(64px, 13vw, 200px); letter-spacing: -0.045em; }
+  .hero p {
+    margin-top: 28px; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.45; font-weight: 500;
+    max-width: 34ch; color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.55);
+  }
+
+  /* ---------- 2. Epop Shop ---------- */
+  .epop .grid {
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter);
+  }
+  .epop .main { grid-column: 1; grid-row: 1 / 3; aspect-ratio: 3252 / 4000; }
+  .epop .intro { grid-column: 2; grid-row: 1; padding-top: 8px; }
+  /* Logos as the heading: same height, side by side, vertically centred on each other.
+     Change the 52px to make both bigger or smaller together. */
+  .epop .logos { display: flex; align-items: center; gap: 28px; margin-bottom: 28px; }
+  .epop .logos img { width: auto; height: 52px; object-fit: contain; }
+  /* Three squares that sit partly on top of the big image */
+  .epop .trio {
+    grid-column: 1 / 3; grid-row: 2; align-self: end;
+    margin-left: 26%; margin-bottom: -48px;   /* how far it overlaps */
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: repeat(3, 1fr) 1.15fr; gap: 14px; align-items: end;
+  }
+  .epop figure { background: #fff; padding: 8px 8px 12px; }
+  .epop figcaption { font-size: 13px; margin-top: 10px; line-height: 1.3; }
+  .epop figcaption span { display: block; color: var(--muted); }
+  .epop .trio > p { font-size: 14px; color: var(--muted); padding: 0 0 12px 12px; }
+
+  /* ---------- 3. Process ---------- */
+  .process { text-align: center; border-top: 1px solid var(--blue); border-bottom: 1px solid var(--blue); }
+  .process h2 { margin-bottom: 12px; }
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: clamp(16px, 3vw, 40px); margin-top: 56px; text-align: left;
+  }
+  .step .media { margin-bottom: 16px; }
+  .step .num { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+  .step h3 { font-size: 20px; margin: 6px 0 8px; }
+  .step p { font-size: 14px; color: var(--muted); }
+
+  /* ---------- Shared split layout ---------- */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: center; }
+
+  /* ---------- 5. Form ---------- */
+  .form h2 { margin-bottom: 32px; }
+  /* Viewer stretches to the height of the left column, so its top lines up with the
+     first photo and its bottom with the last line of text */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); align-items: stretch; }
+  .form-left { display: grid; gap: 16px; align-content: start; }
+  .form-left p { margin-top: 8px; max-width: none; }
+  /* One image in the space the two photos used to share. The whole collage shows
+     (nothing cropped) on white, which blends into the photo's own white background. */
+  .form-img { aspect-ratio: 8 / 9; background: #fff; }
+  .form-img img { object-fit: contain; }
+  /* 3D viewer */
+  .viewer { position: relative; min-height: 420px; background: var(--ph-bg); overflow: hidden; }
+  .viewer model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; }
+  .viewer.loaded .ph { display: none; }
+  .viewer model-viewer::part(default-progress-bar) { display: none; }
+  .viewer-hint {
+    position: absolute; left: 12px; bottom: 10px; z-index: 2; pointer-events: none;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  /* The button itself is the dot (so the dot sits exactly on the model point);
+     the label hangs off to the right, or to the left with class="hotspot left" */
+  .hotspot {
+    position: relative; width: 14px; height: 14px; padding: 0; cursor: pointer;
+    border-radius: 50%; background: var(--blue); border: 2px solid var(--ink);
+    font: inherit; font-size: 12px; color: var(--ink); transition: opacity .2s;
+  }
+  .hotspot span {
+    position: absolute; top: 50%; left: 20px; transform: translateY(-50%);
+    background: #fff; padding: 4px 8px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  }
+  .hotspot.left span { left: auto; right: 20px; }
+  .hotspot[data-visible="false"] { opacity: .2; } /* point is facing away from you */
+
+  /* ---------- 4. Exploration (Brainstorming + Sketches) ---------- */
+  .exploration + .exploration { padding-top: 0; }
+  /* Heading and description share a top line; description ends at the image's right edge */
+  .explore-head {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter);
+    align-items: start; margin-bottom: 40px;
+  }
+  .explore-head h2 { margin-bottom: 0; }
+  .explore-head p { justify-self: end; margin-top: -4px; max-width: 56ch; text-wrap: pretty; }
+  .explore-imgs { display: grid; gap: 16px; }
+  .explore-imgs img { height: auto; }
+
+  /* ---------- 6+7. Materials & Tooling ---------- */
+  .materials .split { grid-template-columns: 1fr 1fr; }
+  .mat-stack { display: grid; gap: 12px; }
+  .r-mat { aspect-ratio: 3850 / 2975; }
+  .tooling { padding-top: 0; }
+  .tooling .split { grid-template-columns: 1fr 1fr; }
+  /* Molding video reaches up into Materials; the powder-coat photo just overlaps its lower corner.
+     Each frame matches its media's shape so nothing gets cropped. */
+  .stack { position: relative; padding-bottom: 17%; margin-top: -14%; }
+  .stack .a { width: 68%; aspect-ratio: 924 / 1080; }
+  .stack .b { width: 52%; aspect-ratio: 3280 / 1980; position: absolute; left: 42%; bottom: 0; z-index: 2; box-shadow: 0 0 0 10px #fff; }
+
+  /* ---------- 8. Video ---------- */
+  .video .media { cursor: pointer; }
+  .play {
+    position: absolute; inset: 0; margin: auto; z-index: 2;
+    width: 84px; height: 84px; border-radius: 50%;
+    border: 1.5px solid var(--ink); background: rgba(255,255,255,.85);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play::after {
+    content: ""; margin-left: 5px;
+    border-left: 18px solid var(--ink);
+    border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+  }
+
+  /* ---------- 9. Detail ---------- */
+  .detail .grid {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--gutter);
+  }
+  /* The SoldOut video fills the space under the text, so it spans the text's width
+     and its bottom lines up with the bottom of the photo */
+  .detail .side { display: flex; flex-direction: column; gap: 24px; }
+  .detail .side p { max-width: none; }
+  .detail .side p + p { margin-top: 0; }
+  .detail .final { aspect-ratio: 1878 / 2882; }
+  .detail .soldout { flex: 1 1 auto; min-height: 260px; }
+  .detail .soldout video { position: absolute; inset: 0; }
+
+  /* ---------- 10. More ---------- */
+  /* Justified rows: every photo in a row is the same height and the row fills the full width,
+     so nothing is cropped. Each photo's --ar is its width / height. */
+  .more { border-top: 1px solid var(--blue); }
+  .more h2 { text-align: center; margin-bottom: 56px; }
+  .gallery-row { display: flex; gap: 16px; }
+  .gallery-row + .gallery-row { margin-top: 16px; }
+  .gallery-row .media { flex: var(--ar) 1 0; aspect-ratio: var(--ar); cursor: zoom-in; }
+  .gallery-row .media img { transition: transform .4s ease; }
+  .gallery-row .media:hover img { transform: scale(1.03); }
+
+  /* ---------- Lightbox (click a More photo to view it large) ---------- */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 50; background: rgba(255,255,255,.97);
+    display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    padding: 56px 72px 32px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; }
+  .lightbox .cap { font-size: 13px; color: var(--muted); text-align: center; max-width: 60ch; }
+  .lightbox button {
+    position: absolute; background: none; border: 0; cursor: pointer; color: var(--ink);
+    font: inherit; font-size: 28px; line-height: 1; padding: 12px;
+  }
+  .lightbox .close { top: 12px; right: 16px; font-size: 32px; }
+  .lightbox .prev { left: 12px; top: 50%; transform: translateY(-50%); }
+  .lightbox .next { right: 12px; top: 50%; transform: translateY(-50%); }
+  .lightbox .count { position: absolute; top: 24px; left: 24px; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
+
+  footer {
+    padding: 40px var(--gutter); font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; border-top: 1px solid var(--blue);
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 800px) {
+    .epop .grid, .split, .materials .split, .tooling .split, .detail .grid { grid-template-columns: 1fr; }
+    .epop .main, .epop .intro { grid-column: 1; grid-row: auto; }
+    .epop .intro { padding-top: 32px; order: 3; }
+    .epop .trio { grid-column: 1; grid-row: auto; margin: -56px 0 0; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .epop figure { padding: 5px 5px 8px; }
+    .epop .trio > p { grid-column: 1 / -1; padding: 16px 0 0; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .split .media, .split .mat-stack { order: -1; }
+    .stack { margin-top: 0; }
+    .explore-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+    .explore-head p { justify-self: start; }
+    .form-grid { grid-template-columns: 1fr; }
+    .viewer { order: -1; min-height: 380px; }
+    .hotspot span { white-space: normal; width: max-content; max-width: 110px; font-size: 11px; }
+    .explore-imgs { gap: 10px; }
+    .tooling { padding-top: 64px; }
+    .gallery-row { gap: 8px; }
+    .gallery-row + .gallery-row { margin-top: 8px; }
+    .lightbox { padding: 56px 16px 24px; }
+    .lightbox .prev, .lightbox .next { top: auto; bottom: 8px; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top"><strong>Emily Zhou</strong></a>
+  <ul>
+    <li><a href="#epop">Work</a></li>
+    <li><a href="#process">About</a></li>
+    <li><a href="#more">More</a></li>
+  </ul>
+</nav>
+
+<!-- 1. HERO -->
+<section class="hero" id="top">
+  <div class="media"><img src="images/Hero.jpg" alt="Tidepool hero"></div>
+  <div class="hero-text">
+    <h1>Tidepool</h1>
+    <p>A jewelry dish of little pools for your treasures. Made from scrap automotive reclaimed aluminum.</p>
+  </div>
+</section>
+
+<!-- 2. EPOP SHOP -->
+<section class="epop" id="epop">
+  <div class="wrap">
+    <div class="grid">
+      <div class="media main"><img src="images/EpopShop.jpg" alt="Epop Shop image"></div>
+      <div class="intro">
+        <h2 class="logos">
+          <img src="images/logo-epop.png" alt="Epop Shop">
+          <img src="images/logo-firefly.png" alt="Firefly Handmade">
+        </h2>
+        <p>Epop Shop is a student-run project that develops innovative, user-centric, and eco-friendly product concepts. By combining sustainable design principles with a real-world marketplace, students gain hands-on experience in the product development process.</p>
+      </div>
+      <div class="trio">
+        <figure>
+          <div class="media r-sq"><img src="images/dylanbole.jpg" alt="Dylan Bole"></div>
+          <figcaption>Dylan Bole<span>I love lighting design and transforming overlooked materials into something new.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="media r-sq"><img src="images/emilyzhou.jpg" alt="Emily Zhou"></div>
+          <figcaption>Emily Zhou<span>Curious multidisciplinary designer inspired by people, nature, play, & lifelong learning.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="media r-sq"><img src="images/henryhedberg.jpg" alt="Henry Hedberg"></div>
+          <figcaption>Henry Hedberg<span>I believe anything can be designed with a product designer's mindset.</span></figcaption>
+        </figure>
+        <p>Meet Team Bling! Our team was tasked with a brief of designing a product to beautifully display jewelry for Firefly market vendors. The main deliverable was a functional jewelry holder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. THE PROCESS -->
+<section class="process" id="process">
+  <div class="wrap">
+    <h2>The Process</h2>
+    <span class="label">Explanation</span>
+    <div class="steps">
+      <div class="step">
+        <div class="media r-sq"><img src="images/EpopSign.jpg" alt="Epop Sign"></div>
+        <span class="num">01</span><h3>Brief</h3>
+        <p>Make a jewelry holder.</p>
+      </div>
+      <div class="step">
+        <div class="media r-sq"><img src="images/Ideate2.jpg" alt="Prototype Ideation!"></div>
+        <span class="num">02</span><h3>Ideate, ideate, ideate</h3>
+        <p>Brainstorming, sketching, prototyping.</p>
+      </div>
+      <div class="step">
+        <div class="media r-sq"><img src="images/Making.jpg" alt="Aluminum Pour"></div>
+        <span class="num">03</span><h3>Make</h3>
+        <p>Manufacture 21 units.</p>
+      </div>
+      <div class="step">
+        <div class="media r-sq"><img src="images/Selling.jpg" alt="Sell out photo"></div>
+        <span class="num">04</span><h3>Sell</h3>
+        <p>Take it to market and sell!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. EXPLORATION -->
+<section class="exploration">
+  <div class="wrap split">
+    <div>
+      <span class="label">01</span>
+      <h2>Brainstorming</h2>
+      <p>Our team explored modularity, color, lighting, themes, and production methods. We synthesized our ideas based on overlapping themes and client feedback.</p>
+    </div>
+    <!-- Same width, stacked, edges aligned -->
+    <div class="explore-imgs">
+      <img src="images/Brainstorming1.jpg" alt="Brainstorming sticky notes">
+      <img src="images/Brainstorming2.jpg" alt="Brainstorming sticky notes iteration!">
+    </div>
+  </div>
+</section>
+
+<!-- 4b. EXPLORATION 2 -->
+<section class="exploration">
+  <div class="wrap">
+    <span class="label">02</span>
+    <div class="explore-head">
+      <h2>Sketches</h2>
+      <p>Through iterative sketching and client input, we explored various forms including vertical, horizontal, and masculine designs. Ultimately, we settled on a flat, plate-like jewelry catch-all with organic shapes for user personalization.</p>
+    </div>
+    <div class="explore-imgs">
+      <img src="images/EPOD3100-Sketches-RGB.jpg" alt="Sketches, Sketches, Sketches">
+    </div>
+  </div>
+</section>
+
+<!-- 5. FORM -->
+<section class="form">
+  <div class="wrap">
+    <h2>Form</h2>
+    <div class="form-grid">
+      <div class="form-left">
+        <div class="media form-img"><img src="images/forms.jpg" alt="Prototype iterations"></div>
+        <p>Based on client feedback, we developed a flat, plate-like jewelry holder with different shapes for personalization. Starting with a mountainous ring holder, we pivoted to more organic, water-inspired forms. Through clay modeling, 3D tools like Vizcom and Rhino, and client input, we refined the design. After much trial and error, we arrived at a client-approved, organic form that allowed for user customization.</p>
+      </div>
+
+      <!-- Interactive 3D model: drag to orbit, scroll/pinch to zoom.
+           Put your exported model at images/Tidepool.glb (or change src).
+           Each <button class="hotspot"> is a label pinned to a spot on the model's surface
+           (data-surface). Add class "left" to put the label on the left of its dot. -->
+      <div class="viewer">
+        <div class="ph"><span>Explorable 3D final model</span></div>
+        <model-viewer src="images/Tidepool.glb" alt="Tidepool final 3D model"
+                      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2000"
+                      interaction-prompt="auto" shadow-intensity="0.6" exposure="1"
+                      camera-orbit="-40deg 60deg 105%">
+          <button class="hotspot left" slot="hotspot-spout" data-surface="0 0 9 5 8 0.487 0.115 0.398">
+            <span>Aluminum pour spout</span>
+          </button>
+          <button class="hotspot left" slot="hotspot-vent" data-surface="0 170 24 7 4 0.615 0.096 0.288">
+            <span>Air vent</span>
+          </button>
+          <button class="hotspot" slot="hotspot-waves" data-surface="0 101 7 37 2 0.100 0.013 0.887">
+            <span>Organic curves for personalization</span>
+          </button>
+        </model-viewer>
+        <span class="viewer-hint">Drag to rotate · Scroll to zoom</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. MATERIALS -->
+<section class="materials">
+  <div class="wrap split">
+    <div>
+      <h2>Materials</h2>
+      <p>We explored thermal plastics, concrete, and aluminum for our material. Initial tests with aluminum cans and scrap in sandcasting failed due to slag and poor flow. We also attempted to create aluminum slabs to then use in a hydraulic press, which also yielded inconsistent results. After researching, we sourced cast aluminum scrap from a local junkyard. This automotive-grade aluminum worked as it flowed nicely and captured intricate details in the sandcasting process.</p>
+    </div>
+    <div class="mat-stack">
+      <div class="media r-mat"><img src="images/MaterialTest1.jpg" alt="Material Testing - thermal plastics, concrete, aluminum cans, sandcasting, results"></div>
+      <div class="media r-mat"><img src="images/MaterialTest2.2.jpg" alt="failed sandcasting results, exploring automotive scrap aluminum, success!"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. TOOLING -->
+<section class="tooling">
+  <div class="wrap split">
+    <div class="stack">
+      <!-- Looping video: plays muted when you scroll to it and pauses when you scroll away. -->
+      <div class="media a"><video class="autoplay" src="images/MoldingVideo1.mp4" muted loop playsinline preload="metadata"></video></div>
+      <div class="media b"><img src="images/PowderCoatJig2.jpg" alt="Powder coating jig"></div>
+    </div>
+    <div>
+      <h2>Tooling</h2>
+      <p>To create our molds, we 3D printed the final model and sandcasted. We developed a process for achieving clean, consistent results by using sand to pack our mold tightly. For powder coating, we created a jig that could hold six pieces at once, allowing us to screw and coat the pieces efficiently from multiple angles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. PROCESS VIDEO -->
+<section class="video" id="video">
+  <div class="wrap">
+    <h2>Process Video</h2>
+    <!-- Plays with sound when clicked; the poster image shows before it starts. -->
+    <div class="media r-land">
+      <video src="images/TeamBling_ProcessReel.mp4" poster="images/TeamBling_ProcessReel-poster.jpg"
+             controls playsinline preload="none"></video>
+    </div>
+  </div>
+</section>
+
+<!-- 9. DETAIL -->
+<section class="detail">
+  <div class="wrap grid">
+    <div class="media final"><img src="images/AtEpopFinal.jpg" alt="Tidepool at the final EpopShop Firefly market"></div>
+    <div class="side">
+      <p>In the end, we offered our jewelry holder in four color options: pink, white, blue, and grey. We manufactured a total of 21 units and sold 20 of them at the Firefly market! It was an incredible feeling to see people interact with and value our product enough to make a purchase. Selling out was a special moment, validating all the hard work my team and I put in. </p>
+
+      <p>This journey was challenging, rewarding, and fun. I learned so much about manufacturing at scale and the importance of pivoting and flexibility in the process. Designing for a client and a specific brief gave me a clear sense of purpose and direction. It was a fantastic opportunity to apply product development principles to create something tangible for a real market.</p>
+      <div class="media soldout"><video class="autoplay" src="images/SoldOut.mp4" muted loop playsinline preload="metadata"></video></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. MORE -->
+<section class="more" id="more">
+  <div class="wrap">
+    <h2>More…</h2>
+    <!-- Click any photo to open it large; use the arrows (or keyboard ← →) to click through.
+         The alt text is shown as the caption. --ar = image width / height. -->
+    <div class="gallery">
+      <div class="gallery-row">
+        <div class="media" style="--ar: 0.642"><img src="images/Colors.jpg" alt="Different colors that we produced"></div>
+        <div class="media" style="--ar: 1.497"><img src="images/Chancellor.jpg" alt="Giving an Epop gift to the chancellor"></div>
+      </div>
+      <div class="gallery-row">
+        <div class="media" style="--ar: 0.728"><img src="images/InContext.jpg" alt="Tidepool in context with cat"></div>
+        <div class="media" style="--ar: 0.785"><img src="images/TutuandModels.jpg" alt="Me wearing a tutu and a bunch of finished models of Tidepool"></div>
+        <div class="media" style="--ar: 1.497"><img src="images/YayEpopShop.jpg" alt="Friends at EPOP shop celebrating"></div>
+      </div>
+    </div>
+  </div>
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <span class="count"></span>
+    <button class="close" aria-label="Close">×</button>
+    <button class="prev" aria-label="Previous photo">←</button>
+    <img alt="">
+    <p class="cap"></p>
+    <button class="next" aria-label="Next photo">→</button>
+  </div>
+</section>
+
+<footer>
+  <span>Tidepool — Studio Project 2026</span>
+  <a href="#top" style="color:inherit">Back to top ↑</a>
+</footer>
+
+<script>
+  // Play looping videos only while they're on screen
+  const vids = document.querySelectorAll('video.autoplay');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause());
+  }, { threshold: 0.35 });
+  vids.forEach(v => io.observe(v));
+
+  // Lightbox for the More photos
+  const shots = [...document.querySelectorAll('.gallery img')];
+  const lb = document.querySelector('.lightbox');
+  const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap'), lbCount = lb.querySelector('.count');
+  let cur = 0;
+  const show = i => {
+    cur = (i + shots.length) % shots.length;
+    lbImg.src = shots[cur].src; lbImg.alt = shots[cur].alt;
+    lbCap.textContent = shots[cur].alt;
+    lbCount.textContent = (cur + 1) + ' / ' + shots.length;
+  };
+  const openLb = i => { show(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; };
+  const closeLb = () => { lb.classList.remove('open'); document.body.style.overflow = ''; };
+  shots.forEach((img, i) => img.parentElement.addEventListener('click', () => openLb(i)));
+  lb.querySelector('.prev').onclick = e => { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector('.next').onclick = e => { e.stopPropagation(); show(cur + 1); };
+  lb.querySelector('.close').onclick = closeLb;
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+  let tx = null;   // swipe on phones
+  lb.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+  });
+
+  // 3D model
+  // Model colour: brushed aluminum instead of the bright teal saved in the file.
+  // RGB values from 0 to 1; metallic/roughness from 0 to 1.
+  const MODEL_COLOR = [0.64, 0.65, 0.66, 1], MODEL_METALLIC = 0.6, MODEL_ROUGHNESS = 0.38;
+  document.querySelectorAll('.viewer model-viewer').forEach(mv => {
+    mv.addEventListener('load', () => {
+      mv.parentElement.classList.add('loaded');   // hide the placeholder
+      for (const m of mv.model.materials) {
+        const pbr = m.pbrMetallicRoughness;
+        pbr.setBaseColorFactor(MODEL_COLOR);
+        pbr.setMetallicFactor(MODEL_METALLIC);
+        pbr.setRoughnessFactor(MODEL_ROUGHNESS);
+        if (pbr.baseColorTexture) pbr.baseColorTexture.setTexture(null);
+      }
+    });
+    // Browsers block loading the .glb when the page is opened straight from a file
+    // (double-clicking index.html). In that case, load the backup copy instead.
+    let triedBackup = false;
+    const useBackup = () => {
+      if (triedBackup) return; triedBackup = true;
+      const s = document.createElement('script');
+      s.src = 'images/Tidepool-glb.js';
+      s.onload = () => { mv.src = window.TIDEPOOL_GLB; };
+      document.head.appendChild(s);
+    };
+    if (location.protocol === 'file:') useBackup();
+    mv.addEventListener('error', useBackup);
+  });
+</script>
+<!-- 3D viewer library (Google's model-viewer) -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+
+</body>
+</html>
